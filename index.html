@@ -4,13 +4,29 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Tradeoff Triangle</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
     <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
     <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              'display': ['Space Grotesk', 'system-ui', 'sans-serif'],
+              'body': ['Inter', 'system-ui', 'sans-serif'],
+            }
+          }
+        }
+      }
+    </script>
     <style>
       body {
         margin: 0;
+        font-family: 'Inter', system-ui, sans-serif;
       }
 
       @keyframes fade-in {
@@ -24,15 +40,97 @@
         }
       }
 
+      @keyframes float {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-8px); }
+      }
+
+      @keyframes pulse-glow {
+        0%, 100% { opacity: 0.4; }
+        50% { opacity: 0.8; }
+      }
+
+      @keyframes rotate-slow {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+      }
+
+      @keyframes twinkle {
+        0%, 100% { opacity: 0.3; }
+        50% { opacity: 1; }
+      }
+
       .animate-fade-in {
-        animation: fade-in 0.4s ease-out forwards;
+        animation: fade-in 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+      }
+
+      .animate-float {
+        animation: float 6s ease-in-out infinite;
+      }
+
+      .animate-pulse-glow {
+        animation: pulse-glow 3s ease-in-out infinite;
+      }
+
+      .animate-rotate-slow {
+        animation: rotate-slow 20s linear infinite;
+      }
+
+      .star {
+        animation: twinkle 3s ease-in-out infinite;
+      }
+
+      .glass-card {
+        background: rgba(15, 23, 42, 0.6);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(148, 163, 184, 0.1);
+      }
+
+      .gradient-text {
+        background: linear-gradient(135deg, #22d3ee 0%, #a78bfa 50%, #f472b6 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
       }
     </style>
   </head>
   <body>
     <div id="root"></div>
     <script type="text/babel">
-      const { useState } = React;
+      const { useState, useMemo } = React;
+
+      // Starfield background component
+      const Starfield = () => {
+        const stars = useMemo(() => {
+          return Array.from({ length: 80 }, (_, i) => ({
+            id: i,
+            x: Math.random() * 100,
+            y: Math.random() * 100,
+            size: Math.random() * 2 + 1,
+            delay: Math.random() * 3,
+            duration: 2 + Math.random() * 3
+          }));
+        }, []);
+
+        return (
+          <div className="fixed inset-0 overflow-hidden pointer-events-none">
+            {stars.map(star => (
+              <div
+                key={star.id}
+                className="absolute rounded-full bg-white star"
+                style={{
+                  left: `${star.x}%`,
+                  top: `${star.y}%`,
+                  width: `${star.size}px`,
+                  height: `${star.size}px`,
+                  animationDelay: `${star.delay}s`,
+                  animationDuration: `${star.duration}s`
+                }}
+              />
+            ))}
+          </div>
+        );
+      };
 
       const TradeoffTriangle = () => {
         const [selected, setSelected] = useState([]);
@@ -41,9 +139,9 @@
         const [riskLevel, setRiskLevel] = useState(50);
 
         const vertices = {
-          performance: { x: 200, y: 60, label: 'Performance', color: '#3B82F6', icon: '🔭' },
-          cost: { x: 60, y: 320, label: 'Cost', color: '#10B981', icon: '💰' },
-          schedule: { x: 340, y: 320, label: 'Schedule', color: '#F59E0B', icon: '📅' }
+          performance: { x: 200, y: 60, label: 'Performance', color: '#6366F1', icon: '🔭', glow: '#818CF8' },
+          cost: { x: 60, y: 320, label: 'Cost', color: '#10B981', icon: '💰', glow: '#34D399' },
+          schedule: { x: 340, y: 320, label: 'Schedule', color: '#F59E0B', icon: '📅', glow: '#FBBF24' }
         };
 
 	        const consequences = {
@@ -109,47 +207,98 @@
           : null;
 
         return (
-          <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 p-8 flex flex-col items-center">
-            <div className="max-w-4xl w-full">
-              <div className="text-center mb-8">
-                <h1 className="text-4xl font-bold text-white mb-2">
+          <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 p-8 flex flex-col items-center relative overflow-hidden">
+            <Starfield />
+
+            {/* Ambient glow effects */}
+            <div className="fixed top-1/4 left-1/4 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none animate-pulse-glow" />
+            <div className="fixed bottom-1/4 right-1/4 w-80 h-80 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none animate-pulse-glow" style={{ animationDelay: '1.5s' }} />
+
+            <div className="max-w-5xl w-full relative z-10">
+              <div className="text-center mb-12">
+                <h1 className="text-5xl md:text-6xl font-bold font-display mb-4 tracking-tight text-white">
                   The Tradeoff Triangle
                 </h1>
-                <p className="text-slate-400 text-lg">
+                <p className="text-slate-400 text-xl font-body">
                   Click any two corners — design is choosing what to sacrifice
                 </p>
               </div>
 
-              <div className="flex flex-col lg:flex-row gap-8 items-center justify-center">
-                <div className="relative">
+              <div className="flex flex-col lg:flex-row gap-12 items-center justify-center">
+                <div className="relative animate-float">
                   <svg
-                    width="440"
-                    height="440"
-                    viewBox="-40 -60 480 520"
+                    width="480"
+                    height="480"
+                    viewBox="-60 -80 520 560"
                     preserveAspectRatio="xMidYMid meet"
                     className="drop-shadow-2xl overflow-visible"
                   >
                     <defs>
-                      <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
-                        <feGaussianBlur stdDeviation="3" result="coloredBlur" />
+                      <filter id="glow" x="-100%" y="-100%" width="300%" height="300%">
+                        <feGaussianBlur stdDeviation="4" result="coloredBlur" />
                         <feMerge>
                           <feMergeNode in="coloredBlur" />
                           <feMergeNode in="SourceGraphic" />
                         </feMerge>
                       </filter>
+                      <filter id="glow-strong" x="-100%" y="-100%" width="300%" height="300%">
+                        <feGaussianBlur stdDeviation="8" result="coloredBlur" />
+                        <feMerge>
+                          <feMergeNode in="coloredBlur" />
+                          <feMergeNode in="coloredBlur" />
+                          <feMergeNode in="SourceGraphic" />
+                        </feMerge>
+                      </filter>
                       <linearGradient id="triangleFill" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stopColor="#1e293b" stopOpacity="0.8" />
-                        <stop offset="100%" stopColor="#0f172a" stopOpacity="0.9" />
+                        <stop offset="0%" stopColor="#1e1b4b" stopOpacity="0.6" />
+                        <stop offset="50%" stopColor="#0f172a" stopOpacity="0.8" />
+                        <stop offset="100%" stopColor="#020617" stopOpacity="0.9" />
                       </linearGradient>
+                      <linearGradient id="edgeGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stopColor="#6366f1" stopOpacity="0.6" />
+                        <stop offset="50%" stopColor="#22d3ee" stopOpacity="0.8" />
+                        <stop offset="100%" stopColor="#10b981" stopOpacity="0.6" />
+                      </linearGradient>
+                      <radialGradient id="centerGlow" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stopColor="#22d3ee" stopOpacity="0.15" />
+                        <stop offset="100%" stopColor="#22d3ee" stopOpacity="0" />
+                      </radialGradient>
+                      {/* Vertex gradients for depth */}
+                      <radialGradient id="grad-performance" cx="30%" cy="30%" r="70%">
+                        <stop offset="0%" stopColor="#818CF8" stopOpacity="0.8" />
+                        <stop offset="100%" stopColor="#4338CA" stopOpacity="0" />
+                      </radialGradient>
+                      <radialGradient id="grad-cost" cx="30%" cy="30%" r="70%">
+                        <stop offset="0%" stopColor="#34D399" stopOpacity="0.8" />
+                        <stop offset="100%" stopColor="#059669" stopOpacity="0" />
+                      </radialGradient>
+                      <radialGradient id="grad-schedule" cx="30%" cy="30%" r="70%">
+                        <stop offset="0%" stopColor="#FBBF24" stopOpacity="0.8" />
+                        <stop offset="100%" stopColor="#D97706" stopOpacity="0" />
+                      </radialGradient>
                     </defs>
 
+                    {/* Outer glow triangle */}
+                    <polygon
+                      points={`${vertices.performance.x},${vertices.performance.y} ${vertices.cost.x},${vertices.cost.y} ${vertices.schedule.x},${vertices.schedule.y}`}
+                      fill="none"
+                      stroke="url(#edgeGradient)"
+                      strokeWidth="1"
+                      opacity="0.3"
+                      filter="url(#glow-strong)"
+                    />
+
+                    {/* Main triangle */}
                     <polygon
                       points={`${vertices.performance.x},${vertices.performance.y} ${vertices.cost.x},${vertices.cost.y} ${vertices.schedule.x},${vertices.schedule.y}`}
                       fill="url(#triangleFill)"
-                      stroke="#475569"
+                      stroke="url(#edgeGradient)"
                       strokeWidth="2"
                       className="transition-all duration-300"
                     />
+
+                    {/* Center ambient glow */}
+                    <circle cx="200" cy="200" r="120" fill="url(#centerGlow)" />
 
                     {selected.length === 2 && (
                       <line
@@ -158,40 +307,67 @@
                         x2={vertices[selected[1]].x}
                         y2={vertices[selected[1]].y}
                         stroke="#22D3EE"
-                        strokeWidth="4"
-                        strokeDasharray="8,4"
+                        strokeWidth="5"
+                        strokeDasharray="12,6"
                         className="animate-pulse"
-                        filter="url(#glow)"
+                        filter="url(#glow-strong)"
                       />
                     )}
 
+                    {/* Risk meter */}
                     <g transform="translate(200, 200)">
+                      {/* Outer decorative ring */}
                       <circle
-                        r="45"
-                        fill={riskLevel > 60 ? '#EF4444' : riskLevel > 40 ? '#F59E0B' : '#10B981'}
-                        opacity="0.2"
-                        className="transition-all duration-500"
-                      />
-                      <circle
-                        r="35"
+                        r="52"
                         fill="none"
                         stroke={riskLevel > 60 ? '#EF4444' : riskLevel > 40 ? '#F59E0B' : '#10B981'}
-                        strokeWidth="3"
-                        strokeDasharray={`${riskLevel * 2.2} 220`}
-                        transform="rotate(-90)"
+                        strokeWidth="1"
+                        opacity="0.3"
+                        className="animate-rotate-slow"
+                        strokeDasharray="4,8"
+                      />
+                      {/* Background glow */}
+                      <circle
+                        r="48"
+                        fill={riskLevel > 60 ? '#EF4444' : riskLevel > 40 ? '#F59E0B' : '#10B981'}
+                        opacity="0.15"
+                        className="transition-all duration-500"
+                        filter="url(#glow)"
+                      />
+                      {/* Inner fill */}
+                      <circle
+                        r="42"
+                        fill="#0f172a"
+                        stroke={riskLevel > 60 ? '#EF4444' : riskLevel > 40 ? '#F59E0B' : '#10B981'}
+                        strokeWidth="1"
+                        opacity="0.8"
                         className="transition-all duration-500"
                       />
-	                      <text
-	                        textAnchor="middle"
-	                        dy="-5"
-	                        className="fill-white text-xs font-medium"
-	                      >
-	                        RISK
-	                      </text>
+                      {/* Progress ring */}
+                      <circle
+                        r="38"
+                        fill="none"
+                        stroke={riskLevel > 60 ? '#EF4444' : riskLevel > 40 ? '#F59E0B' : '#10B981'}
+                        strokeWidth="4"
+                        strokeDasharray={`${riskLevel * 2.4} 240`}
+                        strokeLinecap="round"
+                        transform="rotate(-90)"
+                        className="transition-all duration-500"
+                        filter="url(#glow)"
+                      />
                       <text
                         textAnchor="middle"
-                        dy="12"
-                        className="fill-white text-lg font-bold"
+                        dy="-6"
+                        className="fill-slate-400 text-xs font-semibold tracking-widest"
+                        style={{ fontSize: '9px' }}
+                      >
+                        RISK
+                      </text>
+                      <text
+                        textAnchor="middle"
+                        dy="14"
+                        className="fill-white text-xl font-bold font-display"
+                        style={{ fontSize: '20px' }}
                       >
                         {riskLevel}%
                       </text>
@@ -210,59 +386,122 @@
                           onMouseEnter={() => setHoveredVertex(key)}
                           onMouseLeave={() => setHoveredVertex(null)}
                           className="cursor-pointer"
+                          style={{ transition: 'transform 0.3s ease' }}
                         >
+                          {/* Outer glow ring */}
+                          {(isSelected || isHovered) && !isSacrificed && (
+                            <circle
+                              r="56"
+                              fill="none"
+                              stroke={isSelected ? '#22D3EE' : vertex.glow}
+                              strokeWidth="1"
+                              opacity="0.4"
+                              filter="url(#glow-strong)"
+                              className="animate-pulse"
+                            />
+                          )}
+                          {/* Decorative rotating ring */}
                           <circle
-                            r={isHovered ? 48 : 44}
+                            r={isHovered ? 52 : 48}
                             fill="none"
                             stroke={isSacrificed ? '#EF4444' : isSelected ? '#22D3EE' : vertex.color}
-                            strokeWidth={isSelected ? 4 : 2}
-                            opacity={isSacrificed ? 0.5 : 1}
+                            strokeWidth={isSelected ? 2 : 1}
+                            strokeDasharray={isSelected ? "8,4" : "2,6"}
+                            opacity={isSacrificed ? 0.3 : 0.6}
+                            className={`transition-all duration-300 ${isSelected ? 'animate-rotate-slow' : ''}`}
+                          />
+                          {/* Main circle border */}
+                          <circle
+                            r={isHovered ? 46 : 42}
+                            fill="none"
+                            stroke={isSacrificed ? '#EF4444' : isSelected ? '#22D3EE' : vertex.color}
+                            strokeWidth={isSelected ? 3 : 2}
+                            opacity={isSacrificed ? 0.4 : 1}
                             className="transition-all duration-300"
                             filter={isSelected ? 'url(#glow)' : ''}
                           />
+                          {/* Inner circle fill */}
                           <circle
-                            r="36"
-                            fill={isSacrificed ? '#1f2937' : isSelected ? vertex.color : '#1e293b'}
-                            stroke={vertex.color}
-                            strokeWidth="2"
-                            opacity={isSacrificed ? 0.4 : 1}
+                            r="38"
+                            fill={isSacrificed ? '#1f2937' : isSelected ? vertex.color : '#0f172a'}
+                            opacity={isSacrificed ? 0.3 : isSelected ? 0.9 : 0.8}
                             className="transition-all duration-300"
                           />
+                          {/* Gradient overlay for depth */}
+                          {!isSacrificed && (
+                            <circle
+                              r="38"
+                              fill={`url(#grad-${key})`}
+                              opacity="0.3"
+                            />
+                          )}
+                          {/* Icon */}
                           <text
                             textAnchor="middle"
-                            dy="8"
-                            className="text-2xl select-none"
-                            opacity={isSacrificed ? 0.4 : 1}
+                            dy="10"
+                            style={{ fontSize: '28px' }}
+                            className="select-none transition-all duration-300"
+                            opacity={isSacrificed ? 0.3 : 1}
                           >
                             {vertex.icon}
                           </text>
+                          {/* Label */}
                           <text
                             textAnchor="middle"
-                            dy={key === 'performance' ? -52 : 65}
-                            className={`text-sm font-semibold select-none transition-all duration-300 ${
-                              isSacrificed ? 'fill-red-400 line-through' :
+                            dy={key === 'performance' ? -58 : 72}
+                            style={{ fontSize: '14px', fontWeight: 600, letterSpacing: '0.05em' }}
+                            className={`select-none transition-all duration-300 font-display ${
+                              isSacrificed ? 'fill-red-400' :
                               isSelected ? 'fill-cyan-300' : 'fill-white'
                             }`}
+                            filter={isSelected && !isSacrificed ? 'url(#glow)' : ''}
                           >
-                            {vertex.label}
+                            {isSacrificed ? (
+                              <tspan textDecoration="line-through">{vertex.label}</tspan>
+                            ) : vertex.label}
                           </text>
+                          {/* Status badge */}
                           {isSelected && !isSacrificed && (
-                            <text
-                              textAnchor="middle"
-                              dy={key === 'performance' ? -70 : 82}
-                              className="fill-cyan-400 text-xs font-medium animate-pulse"
-                            >
-                              ✓ PRIORITIZED
-                            </text>
+                            <g>
+                              <rect
+                                x="-45"
+                                y={key === 'performance' ? -100 : 80}
+                                width="90"
+                                height="20"
+                                rx="10"
+                                fill="#22D3EE"
+                                opacity="0.2"
+                              />
+                              <text
+                                textAnchor="middle"
+                                dy={key === 'performance' ? -86 : 94}
+                                style={{ fontSize: '10px', fontWeight: 600, letterSpacing: '0.1em' }}
+                                className="fill-cyan-400 animate-pulse"
+                              >
+                                PRIORITIZED
+                              </text>
+                            </g>
                           )}
                           {isSacrificed && (
-                            <text
-                              textAnchor="middle"
-                              dy={key === 'performance' ? -70 : 82}
-                              className="fill-red-400 text-xs font-medium"
-                            >
-                              ✗ SACRIFICED
-                            </text>
+                            <g>
+                              <rect
+                                x="-40"
+                                y={key === 'performance' ? -100 : 80}
+                                width="80"
+                                height="20"
+                                rx="10"
+                                fill="#EF4444"
+                                opacity="0.2"
+                              />
+                              <text
+                                textAnchor="middle"
+                                dy={key === 'performance' ? -86 : 94}
+                                style={{ fontSize: '10px', fontWeight: 600, letterSpacing: '0.1em' }}
+                                className="fill-red-400"
+                              >
+                                SACRIFICED
+                              </text>
+                            </g>
                           )}
                         </g>
                       );
@@ -270,33 +509,35 @@
                   </svg>
                 </div>
 
-                <div className="w-80 space-y-4">
-                  <div className="bg-slate-800/50 rounded-xl p-5 border border-slate-700">
-                    <h3 className="text-cyan-400 font-semibold mb-3 flex items-center gap-2">
-                      <span className="text-lg">🎯</span> Pick Two
+                <div className="w-96 space-y-5">
+                  <div className="glass-card rounded-2xl p-6 shadow-xl">
+                    <h3 className="text-cyan-400 font-semibold mb-3 flex items-center gap-3 font-display text-lg">
+                      <span className="w-10 h-10 rounded-xl bg-cyan-500/20 flex items-center justify-center text-xl">🎯</span>
+                      Pick Two
                     </h3>
-                    <p className="text-slate-300 text-sm leading-relaxed">
+                    <p className="text-slate-300 text-sm leading-relaxed font-body">
                       Every flagship mission faces this constraint. Select two priorities
                       to see what you'll have to sacrifice.
                     </p>
                   </div>
 
                   {showConsequence && consequence && (
-                    <div className="bg-gradient-to-br from-slate-800 to-slate-900 rounded-xl p-5 border border-cyan-500/30 shadow-lg shadow-cyan-500/10 animate-fade-in">
-                      <h3 className="text-red-400 font-semibold mb-2 flex items-center gap-2">
-                        <span>⚠️</span> Consequence
+                    <div className="glass-card rounded-2xl p-6 border-l-4 border-l-red-500 shadow-xl shadow-red-500/5 animate-fade-in">
+                      <h3 className="text-red-400 font-semibold mb-3 flex items-center gap-3 font-display text-lg">
+                        <span className="w-10 h-10 rounded-xl bg-red-500/20 flex items-center justify-center text-xl">⚠️</span>
+                        Consequence
                       </h3>
-                      <p className="text-white font-medium mb-3">
-                        You sacrifice: <span className="text-red-400">{consequence.sacrifice}</span>
+                      <p className="text-white font-medium mb-4 text-lg font-display">
+                        You sacrifice: <span className="text-red-400 font-bold">{consequence.sacrifice}</span>
                       </p>
-                      <p className="text-slate-300 text-sm mb-3">
+                      <p className="text-slate-300 text-sm mb-4 font-body leading-relaxed">
                         {consequence.result}
                       </p>
-                      <div className="bg-slate-900/50 rounded-lg p-3">
-                        <p className="text-slate-400 text-xs uppercase tracking-wide mb-1">
+                      <div className="bg-slate-900/60 rounded-xl p-4 border border-slate-700/50">
+                        <p className="text-slate-500 text-xs uppercase tracking-widest mb-2 font-semibold">
                           Real Example
                         </p>
-                        <p className="text-cyan-300 text-sm font-medium">
+                        <p className="text-cyan-300 text-sm font-medium leading-relaxed font-body">
                           {consequence.example}
                         </p>
                       </div>
@@ -306,7 +547,7 @@
                   {selected.length > 0 && (
                     <button
                       onClick={reset}
-                      className="w-full py-3 bg-slate-700 hover:bg-slate-600 text-white rounded-lg transition-colors font-medium"
+                      className="w-full py-4 bg-slate-800/80 hover:bg-slate-700/80 text-white rounded-xl transition-all duration-300 font-semibold font-display border border-slate-700/50 hover:border-slate-600 shadow-lg hover:shadow-xl hover:scale-[1.02] active:scale-[0.98]"
                     >
                       Reset Selection
                     </button>
