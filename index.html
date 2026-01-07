@@ -46,34 +46,37 @@
           schedule: { x: 340, y: 320, label: 'Schedule', color: '#F59E0B', icon: '📅' }
         };
 
-        const consequences = {
-          'cost-performance': {
-            sacrifice: 'Schedule',
-            result: 'Extended timelines with repeated delays',
-            example: 'JWST: Originally 2007 launch → 2021 actual. 14-year delay to achieve 6.5m mirror.',
-            riskChange: 30
-          },
-          'performance-schedule': {
-            sacrifice: 'Cost',
-            result: 'Budget overruns, need more funding',
-            example: 'Hubble: $400M estimate → $4.7B at launch, plus $2B+ in servicing missions.',
-            riskChange: 20
-          },
-          'cost-schedule': {
-            sacrifice: 'Performance',
-            result: 'Reduced capabilities or descoped instruments',
-            example: 'Kepler: Fixed field-of-view instead of full-sky survey to meet budget.',
-            riskChange: -10
-          }
-        };
+	        const consequences = {
+	          'cost-performance': {
+	            sacrifice: 'Schedule',
+	            result: 'Extended timelines with repeated delays',
+	            example: 'JWST (post-2011 replan/cap): performance held; schedule slipped years to Dec 2021.',
+	            riskChange: 25
+	          },
+	          'performance-schedule': {
+	            sacrifice: 'Cost',
+	            result: 'Budget overruns, need more funding',
+	            example: 'Hubble: ~$4.7B (2010$) spent by launch; cumulative ~$11.3B (2015$) including servicing.',
+	            riskChange: 30
+	          },
+	          'cost-schedule': {
+	            sacrifice: 'Performance',
+	            result: 'Reduced capabilities or descoped instruments',
+	            example: 'Kepler: Fixed field-of-view instead of full-sky survey to meet budget.',
+	            riskChange: 10
+	          }
+	        };
 
         const toggleSelection = (vertex) => {
           setShowConsequence(false);
           if (selected.includes(vertex)) {
-            setSelected(selected.filter(v => v !== vertex));
+            const newSelected = selected.filter(v => v !== vertex);
+            setSelected(newSelected);
+            if (newSelected.length < 2) setRiskLevel(50);
           } else if (selected.length < 2) {
             const newSelected = [...selected, vertex];
             setSelected(newSelected);
+            if (newSelected.length < 2) setRiskLevel(50);
             if (newSelected.length === 2) {
               setTimeout(() => setShowConsequence(true), 300);
               const key = newSelected.sort().join('-');
@@ -84,6 +87,7 @@
             }
           } else {
             setSelected([vertex]);
+            setRiskLevel(50);
           }
         };
 
@@ -118,7 +122,13 @@
 
               <div className="flex flex-col lg:flex-row gap-8 items-center justify-center">
                 <div className="relative">
-                  <svg width="400" height="400" className="drop-shadow-2xl">
+                  <svg
+                    width="440"
+                    height="440"
+                    viewBox="-40 -60 480 520"
+                    preserveAspectRatio="xMidYMid meet"
+                    className="drop-shadow-2xl overflow-visible"
+                  >
                     <defs>
                       <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
                         <feGaussianBlur stdDeviation="3" result="coloredBlur" />
@@ -171,13 +181,13 @@
                         transform="rotate(-90)"
                         className="transition-all duration-500"
                       />
-                      <text
-                        textAnchor="middle"
-                        dy="-5"
-                        className="fill-white text-xs font-medium"
-                      >
-                        RISK
-                      </text>
+	                      <text
+	                        textAnchor="middle"
+	                        dy="-5"
+	                        className="fill-white text-xs font-medium"
+	                      >
+	                        RISK
+	                      </text>
                       <text
                         textAnchor="middle"
                         dy="12"
